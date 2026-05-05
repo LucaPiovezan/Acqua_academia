@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acqua Academia — A Academia da Mooca</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy:   #0a1628;
+      --deep:   #061020;
+      --aqua:   #00c5d4;
+      --aqua2:  #00e5ff;
+      --teal:   #007b8a;
+      --gold:   #c9a84c;
+      --white:  #f5f9fb;
+      --muted:  #8ea8b4;
+      --card:   rgba(255,255,255,0.04);
+      --border: rgba(0,197,212,0.18);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--deep);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--deep); }
+    ::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 3px; }
+
+    /* ── Animated Background ── */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,150,170,0.14) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(0,80,120,0.18) 0%, transparent 55%),
+        var(--deep);
+    }
+    .bg-canvas::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle 1px at 20% 30%, rgba(0,197,212,0.35) 1px, transparent 1px),
+        radial-gradient(circle 1px at 70% 15%, rgba(0,197,212,0.2) 1px, transparent 1px),
+        radial-gradient(circle 1px at 45% 70%, rgba(0,197,212,0.25) 1px, transparent 1px),
+        radial-gradient(circle 1px at 85% 55%, rgba(0,197,212,0.15) 1px, transparent 1px),
+        radial-gradient(circle 1px at 10% 80%, rgba(0,197,212,0.2) 1px, transparent 1px);
+      background-size: 100% 100%;
+      animation: floatDots 20s ease-in-out infinite alternate;
+    }
+    @keyframes floatDots {
+      0%   { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-30px) scale(1.02); }
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      height: 72px;
+      background: rgba(6,16,32,0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: background .3s;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: .12em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--aqua); }
+    .nav-links {
+      display: flex; gap: 2.5rem; list-style: none;
+    }
+    .nav-links a {
+      font-size: .85rem; font-weight: 500; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -4px;
+      width: 0; height: 1px; background: var(--aqua);
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--aqua); color: var(--deep);
+      padding: .55rem 1.5rem; border-radius: 4px;
+      font-weight: 700; font-size: .82rem; letter-spacing: .06em;
+      text-transform: uppercase;
+      transition: background .25s, transform .2s;
+    }
+    .nav-cta:hover { background: var(--aqua2); transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { width: 24px; height: 2px; background: var(--white); transition: all .3s; display: block; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100svh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 120px 5vw 80px;
+      overflow: hidden;
+    }
+    .hero-wave {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 260px; overflow: hidden;
+    }
+    .hero-wave svg { width: 100%; height: 100%; }
+    .hero-badge {
+      font-size: .72rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--aqua);
+      border: 1px solid var(--border);
+      padding: .3rem 1rem; border-radius: 100px;
+      margin-bottom: 1.8rem;
+      display: inline-flex; align-items: center; gap: .5rem;
+      animation: fadeUp .8s ease both;
+    }
+    .hero-badge::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--aqua); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(0,197,212,.5); }
+      50%      { box-shadow: 0 0 0 6px rgba(0,197,212,0); }
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.8rem, 10vw, 9rem);
+      line-height: .94;
+      letter-spacing: .04em;
+      color: var(--white);
+      animation: fadeUp .8s .15s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--aqua);
+    }
+    .hero-sub {
+      margin-top: 2rem;
+      font-size: clamp(.95rem,2vw,1.15rem);
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      animation: fadeUp .8s .3s ease both;
+    }
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      margin-top: 2.8rem;
+      animation: fadeUp .8s .45s ease both;
+    }
+    .btn-primary {
+      background: var(--aqua); color: var(--deep);
+      padding: .85rem 2.2rem; border-radius: 5px;
+      font-weight: 700; font-size: .9rem; letter-spacing: .05em;
+      text-transform: uppercase;
+      transition: background .25s, transform .2s, box-shadow .25s;
+      box-shadow: 0 8px 30px rgba(0,197,212,.25);
+    }
+    .btn-primary:hover { background: var(--aqua2); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,197,212,.4); }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--white); padding: .85rem 2.2rem; border-radius: 5px;
+      font-weight: 500; font-size: .9rem; letter-spacing: .05em;
+      text-transform: uppercase;
+      transition: border-color .25s, background .25s, transform .2s;
+    }
+    .btn-outline:hover { border-color: var(--aqua); background: var(--card); transform: translateY(-2px); }
+    .hero-stats {
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      margin-top: 4rem;
+      animation: fadeUp .8s .6s ease both;
+    }
+    .hero-stat span {
+      display: block; font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem; color: var(--aqua); letter-spacing: .06em;
+    }
+    .hero-stat p { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Section Base ── */
+    section { position: relative; z-index: 1; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 100px 5vw; }
+    .section-label {
+      font-size: .72rem; font-weight: 700; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--aqua);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--aqua); }
+    .section-desc {
+      color: var(--muted); font-size: 1.05rem; line-height: 1.8;
+      max-width: 560px;
+    }
+    .divider {
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, var(--aqua), transparent);
+      margin: 1.5rem 0;
+    }
+
+    /* ── About ── */
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6vw;
+      align-items: center; margin-top: 4rem;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-card-bg {
+      width: 100%; aspect-ratio: 4/5;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0d2235 0%, #071828 100%);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .about-card-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 60%, rgba(0,197,212,.15) 0%, transparent 65%);
+    }
+    .pool-icon {
+      font-size: 8rem; opacity: .18; position: absolute; bottom: 1rem; right: 1rem;
+    }
+    .about-tag {
+      position: absolute; top: 1.5rem; left: 1.5rem;
+      background: var(--aqua); color: var(--deep);
+      font-weight: 700; font-size: .75rem; letter-spacing: .1em;
+      text-transform: uppercase; padding: .4rem .9rem; border-radius: 4px;
+    }
+    .about-big-text {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 10vw, 8rem);
+      line-height: 1;
+      color: rgba(0,197,212,.06);
+      position: absolute; bottom: 2rem; left: 1.5rem; pointer-events: none;
+    }
+    .about-items { display: flex; flex-direction: column; gap: 1.8rem; margin-top: 2rem; }
+    .about-item {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .about-icon {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; flex-shrink: 0;
+    }
+    .about-item h4 { font-weight: 600; font-size: 1rem; margin-bottom: .3rem; }
+    .about-item p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+    /* ── Modalities ── */
+    .modalities { background: rgba(0,15,30,.5); }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.6rem;
+      cursor: default;
+      transition: border-color .3s, transform .3s, background .3s;
+      position: relative; overflow: hidden;
+    }
+    .modal-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--aqua), transparent);
+      transform: scaleX(0); transition: transform .4s;
+    }
+    .modal-card:hover { border-color: rgba(0,197,212,.4); transform: translateY(-6px); background: rgba(0,197,212,.05); }
+    .modal-card:hover::before { transform: scaleX(1); }
+    .modal-emoji { font-size: 2.4rem; margin-bottom: 1.2rem; }
+    .modal-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: .5rem; }
+    .modal-card p { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Plans ── */
+    .plans-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3.5rem; align-items: start;
+    }
+    .plan-card {
+      border-radius: 16px;
+      padding: 2.4rem 2rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      position: relative; overflow: hidden;
+      transition: transform .3s;
+    }
+    .plan-card:hover { transform: translateY(-4px); }
+    .plan-card.featured {
+      background: linear-gradient(145deg, rgba(0,197,212,.14) 0%, rgba(0,90,120,.12) 100%);
+      border-color: rgba(0,197,212,.5);
+    }
+    .plan-card.featured::after {
+      content: 'Mais Popular';
+      position: absolute; top: 1.2rem; right: 1.2rem;
+      background: var(--aqua); color: var(--deep);
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: .2rem .7rem; border-radius: 100px;
+    }
+    .plan-name { font-size: .75rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--aqua); }
+    .plan-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem; letter-spacing: .04em;
+      margin: .5rem 0 .2rem;
+      line-height: 1;
+    }
+    .plan-price sup { font-family: 'DM Sans', sans-serif; font-size: 1.2rem; vertical-align: super; }
+    .plan-period { font-size: .8rem; color: var(--muted); margin-bottom: 2rem; }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: .8rem; margin-bottom: 2rem; }
+    .plan-features li {
+      font-size: .88rem; color: var(--muted);
+      display: flex; align-items: center; gap: .7rem;
+    }
+    .plan-features li::before { content: '✓'; color: var(--aqua); font-weight: 700; font-size: 1rem; }
+    .plan-features li.off { opacity: .4; }
+    .plan-features li.off::before { content: '×'; color: var(--muted); }
+    .btn-plan {
+      display: block; width: 100%; text-align: center;
+      padding: .9rem; border-radius: 7px; font-weight: 700;
+      font-size: .85rem; letter-spacing: .06em; text-transform: uppercase;
+      transition: all .25s; border: 1px solid var(--border);
+      color: var(--white);
+    }
+    .btn-plan:hover { border-color: var(--aqua); background: rgba(0,197,212,.1); }
+    .plan-card.featured .btn-plan {
+      background: var(--aqua); color: var(--deep); border-color: var(--aqua);
+    }
+    .plan-card.featured .btn-plan:hover { background: var(--aqua2); }
+
+    /* ── Testimonials ── */
+    .testimonials { background: rgba(0,10,25,.6); }
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+      gap: 1.5rem; margin-top: 3.5rem;
+    }
+    .testi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 2rem 1.8rem;
+    }
+    .testi-stars { color: var(--gold); font-size: 1rem; letter-spacing: .15em; margin-bottom: 1rem; }
+    .testi-card blockquote {
+      font-size: .92rem; color: var(--muted); line-height: 1.75;
+      font-style: italic; margin-bottom: 1.5rem;
+    }
+    .testi-author { display: flex; align-items: center; gap: .9rem; }
+    .testi-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--aqua));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem; color: var(--deep);
+    }
+    .testi-author strong { font-size: .88rem; display: block; }
+    .testi-author span { font-size: .75rem; color: var(--muted); }
+
+    /* ── Contact ── */
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5vw;
+      align-items: start; margin-top: 4rem;
+    }
+    .contact-info { display: flex; flex-direction: column; gap: 1.8rem; }
+    .contact-row {
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .contact-ico {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-row h4 { font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--aqua); margin-bottom: .3rem; }
+    .contact-row p { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .contact-form input, .contact-form textarea, .contact-form select {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: .85rem 1.1rem;
+      color: var(--white); font-family: 'DM Sans', sans-serif;
+      font-size: .9rem; width: 100%;
+      transition: border-color .25s;
+      outline: none;
+      resize: none;
+    }
+    .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--muted); }
+    .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus { border-color: var(--aqua); }
+    .contact-form select option { background: var(--navy); }
+    .contact-form textarea { min-height: 120px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ── Aula Gratuita Banner ── */
+    .trial-banner {
+      position: relative; overflow: hidden;
+      background: linear-gradient(120deg, #003d4d 0%, #005566 50%, #003a4a 100%);
+      border-top: 1px solid rgba(0,197,212,.2);
+      border-bottom: 1px solid rgba(0,197,212,.2);
+    }
+    .trial-banner::before {
+      content: 'AQUA'; position: absolute;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20rem; color: rgba(255,255,255,.03);
+      right: -2rem; top: 50%; transform: translateY(-50%);
+      pointer-events: none; letter-spacing: .1em;
+    }
+    .trial-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 80px 5vw;
+      display: flex; justify-content: space-between; align-items: center; gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .trial-inner h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: .95; letter-spacing: .04em;
+    }
+    .trial-inner h2 span { color: var(--aqua); }
+    .trial-inner p { color: var(--muted); margin-top: .8rem; font-size: 1rem; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--deep); border-top: 1px solid var(--border);
+      position: relative; z-index: 1;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 60px 5vw 40px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem;
+    }
+    .footer-brand .nav-logo { font-size: 2.2rem; margin-bottom: 1rem; }
+    .footer-brand p { font-size: .85rem; color: var(--muted); line-height: 1.7; max-width: 260px; }
+    .footer-col h5 {
+      font-size: .72rem; font-weight: 700; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--aqua); margin-bottom: 1.2rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+    .footer-col ul li a { font-size: .85rem; color: var(--muted); transition: color .25s; }
+    .footer-col ul li a:hover { color: var(--white); }
+    .footer-bottom {
+      max-width: 1200px; margin: 0 auto;
+      padding: 1.5rem 5vw;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: .8rem;
+      font-size: .78rem; color: var(--muted);
+    }
+
+    /* ── Scroll Reveal ── */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Mobile ── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; position: absolute; top: 72px; left: 0; right: 0;
+        background: rgba(6,16,32,.97); flex-direction: column; gap: 0;
+        border-bottom: 1px solid var(--border);
+        backdrop-filter: blur(18px);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li a { display: block; padding: 1rem 5vw; border-bottom: 1px solid rgba(255,255,255,.04); }
+      .nav-links li:last-child .nav-cta { margin: 1rem 5vw 1.2rem; display: block; text-align: center; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .hero-stats { gap: 1.8rem; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .trial-inner { text-align: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">ACQUA <span>ACADEMIA</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#modalidades">Modalidades</a></li>
+    <li><a href="#planos">Planos</a></li>
+    <li><a href="#depoimentos">Depoimentos</a></li>
+    <li><a href="#contato" class="nav-cta">Aula Grátis</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-badge">Maior tradição da Mooca desde 1999</div>
+  <h1>MOVA SEU<br><em>MUNDO</em></h1>
+  <p class="hero-sub">A academia completa da família. Natação, musculação, pilates, hidroginástica e muito mais — tudo em um só lugar, com profissionais que cuidam de você.</p>
+  <div class="hero-actions">
+    <a href="#contato" class="btn-primary">Aula Experimental Grátis</a>
+    <a href="#modalidades" class="btn-outline">Ver Modalidades</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span>25+</span>
+      <p>Anos de experiência</p>
+    </div>
+    <div class="hero-stat">
+      <span>3k+</span>
+      <p>Alunos ativos</p>
+    </div>
+    <div class="hero-stat">
+      <span>15+</span>
+      <p>Modalidades</p>
+    </div>
+    <div class="hero-stat">
+      <span>100%</span>
+      <p>Satisfação garantida</p>
+    </div>
+  </div>
+  <div class="hero-wave">
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill="rgba(0,15,30,0.5)" d="M0,160 C360,260 1080,60 1440,160 L1440,260 L0,260 Z"/>
+      <path fill="rgba(0,197,212,0.04)" d="M0,200 C480,120 960,240 1440,180 L1440,260 L0,260 Z"/>
+    </svg>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section-inner">
+    <div class="section-label">Quem Somos</div>
+    <h2 class="section-title reveal">A academia que<br><em>cuida da família</em></h2>
+    <div class="divider"></div>
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-card-bg">
+          <div class="about-tag">Mooca · São Paulo</div>
+          <div class="about-big-text">ACQUA</div>
+          <div class="pool-icon"></div>
+          <div style="text-align:center; padding: 2rem;">
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:5rem; color:rgba(0,197,212,.3); line-height:1;">1999</div>
+            <div style="font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);">Fundada em</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" style="animation-delay:.15s">
+        <p class="section-desc">Há mais de 25 anos a Acqua Academia é referência no bairro da Mooca. Somos um centro completo de saúde e bem-estar pensado para toda a família — do bebê ao idoso — com infraestrutura de qualidade e professores apaixonados pelo que fazem.</p>
+        <div class="about-items">
+          <div class="about-item">
+            <div class="about-icon"></div>
+            <div>
+              <h4>Tradição e Confiança</h4>
+              <p>Mais de duas décadas servindo a comunidade da Mooca com excelência e carinho.</p>
+            </div>
+          </div>
+          <div class="about-item">
+            <div class="about-icon"></div>
+            <div>
+              <h4>Para Toda a Família</h4>
+              <p>Atividades para bebês, crianças, adultos e terceira idade em um ambiente acolhedor.</p>
+            </div>
+          </div>
+          <div class="about-item">
+            <div class="about-icon"></div>
+            <div>
+              <h4>Piscina Aquecida</h4>
+              <p>Piscina aquecida e tratada o ano todo para natação, hidroginástica e aulas aquáticas.</p>
+            </div>
+          </div>
+          <div class="about-item">
+            <div class="about-icon"></div>
+            <div>
+              <h4>Profissionais Certificados</h4>
+              <p>Toda a equipe credenciada no CREF, com formação e atualização constante.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODALIDADES -->
+<section id="modalidades" class="modalities">
+  <div class="section-inner">
+    <div class="section-label">O que Oferecemos</div>
+    <h2 class="section-title reveal">Modalidades para<br><em>cada objetivo</em></h2>
+    <div class="divider"></div>
+    <div class="modal-grid">
+      <div class="modal-card reveal">
+        <div class="modal-emoji"></div>
+        <h3>Natação</h3>
+        <p>Do bebê ao adulto. Aulas por nível com metodologia atualizada e professores especializados.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.07s">
+        <div class="modal-emoji"></div>
+        <h3>Hidroginástica</h3>
+        <p>Exercício aeróbico na água, ideal para articulações. Indicado para gestantes e todas as idades.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.14s">
+        <div class="modal-emoji"></div>
+        <h3>Musculação</h3>
+        <p>Equipamentos modernos e acompanhamento individualizado para ganho de massa e condicionamento.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.21s">
+        <div class="modal-emoji"></div>
+        <h3>Pilates</h3>
+        <p>Fortalecimento, equilíbrio e correção postural com instrutores certificados.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.28s">
+        <div class="modal-emoji"></div>
+        <h3>Spinning</h3>
+        <p>Aulas de ciclismo indoor de alta intensidade com muita energia e motivação.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.35s">
+        <div class="modal-emoji"></div>
+        <h3>Artes Marciais</h3>
+        <p>Muay Thai, Jiu-jitsu adulto e infantil para condicionamento e autodefesa.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.42s">
+        <div class="modal-emoji"></div>
+        <h3>Ginástica</h3>
+        <p>Diversas modalidades coletivas incluindo aeróbica, local e alongamento.</p>
+      </div>
+      <div class="modal-card reveal" style="animation-delay:.49s">
+        <div class="modal-emoji"></div>
+        <h3>Funcional</h3>
+        <p>Treinos funcionais que desenvolvem força, agilidade e resistência de forma completa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRIAL BANNER -->
+<div class="trial-banner">
+  <div class="trial-inner">
+    <div>
+      <h2>7 DIAS <span>GRÁTIS</span><br>PARA VOCÊ</h2>
+      <p>Venha conhecer a Acqua Academia sem compromisso.</p>
+    </div>
+    <a href="#contato" class="btn-primary" style="white-space:nowrap; font-size:1rem; padding: 1rem 2.5rem;">Começar Agora</a>
+  </div>
+</div>
+
+<!-- PLANOS -->
+<section id="planos">
+  <div class="section-inner">
+    <div class="section-label">Planos & Preços</div>
+    <h2 class="section-title reveal">Invista na sua<br><em>saúde</em></h2>
+    <div class="divider"></div>
+    <p class="section-desc reveal">Escolha o plano ideal para o seu objetivo. Todos incluem acesso às dependências da academia e acompanhamento de profissionais qualificados.</p>
+    <div class="plans-grid">
+      <div class="plan-card reveal">
+        <div class="plan-name">Básico</div>
+        <div class="plan-price"><sup>R$</sup>99</div>
+        <div class="plan-period">/mês · plano mensal</div>
+        <ul class="plan-features">
+          <li>Musculação livre</li>
+          <li>Avaliação física</li>
+          <li>Vestiários completos</li>
+          <li class="off">Aulas coletivas</li>
+          <li class="off">Natação / Hidroginástica</li>
+          <li class="off">Pilates</li>
+        </ul>
+        <a href="#contato" class="btn-plan">Quero esse plano</a>
+      </div>
+      <div class="plan-card featured reveal" style="animation-delay:.1s">
+        <div class="plan-name">Completo</div>
+        <div class="plan-price"><sup>R$</sup>169</div>
+        <div class="plan-period">/mês · plano mensal</div>
+        <ul class="plan-features">
+          <li>Musculação livre</li>
+          <li>Avaliação física</li>
+          <li>Vestiários completos</li>
+          <li>Aulas coletivas</li>
+          <li>Natação / Hidroginástica</li>
+          <li class="off">Pilates</li>
+        </ul>
+        <a href="#contato" class="btn-plan">Quero esse plano</a>
+      </div>
+      <div class="plan-card reveal" style="animation-delay:.2s">
+        <div class="plan-name">Premium</div>
+        <div class="plan-price"><sup>R$</sup>229</div>
+        <div class="plan-period">/mês · plano mensal</div>
+        <ul class="plan-features">
+          <li>Musculação livre</li>
+          <li>Avaliação física</li>
+          <li>Vestiários completos</li>
+          <li>Aulas coletivas</li>
+          <li>Natação / Hidroginástica</li>
+          <li>Pilates incluso</li>
+        </ul>
+        <a href="#contato" class="btn-plan">Quero esse plano</a>
+      </div>
+    </div>
+    <p class="reveal" style="margin-top:2rem;font-size:.82rem;color:var(--muted);text-align:center;">* Consulte planos trimestrais, semestrais e anuais com desconto especial. Aceitamos Gympass e TotalPass.</p>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS -->
+<section id="depoimentos" class="testimonials">
+  <div class="section-inner">
+    <div class="section-label">O que dizem nossos alunos</div>
+    <h2 class="section-title reveal">Histórias de <em>transformação</em></h2>
+    <div class="divider"></div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>"Academia incrível! Estou há 3 anos e não penso em mudar. Os professores são atenciosos e a piscina é sempre impecável. Minha filha também faz natação aqui."</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">MC</div>
+          <div><strong>Mariana Carvalho</strong><span>Aluna há 3 anos</span></div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="animation-delay:.1s">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>"Comecei na hidroginástica por indicação médica e me apaixonei. O ambiente é muito acolhedor, parece que todo mundo se conhece. Academia de bairro do jeito certo!"</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">RS</div>
+          <div><strong>Roberto Santos</strong><span>Aluno há 1 ano</span></div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="animation-delay:.2s">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>"Minha família toda treina aqui: eu faço pilates, meu marido musculação e minha filha natação. Encontramos tudo em um só lugar com ótimo custo-benefício."</blockquote>
+        <div class="testi-author">
+          <div class="testi-avatar">AL</div>
+          <div><strong>Ana Lima</strong><span>Aluna há 2 anos</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="section-inner">
+    <div class="section-label">Entre em Contato</div>
+    <h2 class="section-title reveal">Comece sua jornada <em>hoje</em></h2>
+    <div class="divider"></div>
+    <div class="contact-grid">
+      <div class="contact-info reveal">
+        <div class="contact-row">
+          <div class="contact-ico">📍</div>
+          <div>
+            <h4>Endereço</h4>
+            <p><br>Belo Horizonte - BH</p>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-ico"></div>
+          <div>
+            <h4>Horário de Funcionamento</h4>
+            <p>Segunda a Sexta: 06h às 22h<br>Sábado: 07h às 17h<br>Domingo: 08h às 13h</p>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-ico"></div>
+          <div>
+            <h4>Telefone / WhatsApp</h4>
+            <p>(11) 9 9999-0000</p>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-ico"></div>
+          <div>
+            <h4>E-mail</h4>
+            <p>contato@acquaacademia.com.br</p>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-ico">🅿</div>
+          <div>
+            <h4>Estacionamento</h4>
+            <p>Estacionamento gratuito com manobrista disponível para alunos.</p>
+          </div>
+        </div>
+      </div>
+      <div class="reveal" style="animation-delay:.15s">
+        <form class="contact-form" onsubmit="handleForm(event)">
+          <div class="form-row">
+            <input type="text" placeholder="Seu nome" required />
+            <input type="tel" placeholder="WhatsApp" required />
+          </div>
+          <input type="email" placeholder="Seu e-mail" required />
+          <select required>
+            <option value="" disabled selected>Interesse em qual modalidade?</option>
+            <option>Natação</option>
+            <option>Hidroginástica</option>
+            <option>Musculação</option>
+            <option>Pilates</option>
+            <option>Spinning</option>
+            <option>Artes Marciais</option>
+            <option>Ginástica</option>
+            <option>Plano Completo</option>
+            <option>Outro</option>
+          </select>
+          <textarea placeholder="Mensagem (opcional)..."></textarea>
+          <button type="submit" class="btn-primary" style="border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;padding:1rem;">
+            Quero minha Aula Grátis 🏊
+          </button>
+          <p id="form-msg" style="font-size:.82rem;text-align:center;color:var(--aqua);display:none;">✓ Mensagem enviada! Entraremos em contato em breve.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo">ACQUA <span>ACADEMIA</span></div>
+      <p>A academia de maior tradição da Mooca. Saúde e bem-estar para toda a família há mais de 25 anos.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Modalidades</h5>
+      <ul>
+        <li><a href="#modalidades">Natação</a></li>
+        <li><a href="#modalidades">Hidroginástica</a></li>
+        <li><a href="#modalidades">Musculação</a></li>
+        <li><a href="#modalidades">Pilates</a></li>
+        <li><a href="#modalidades">Artes Marciais</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Academia</h5>
+      <ul>
+        <li><a href="#sobre">Sobre nós</a></li>
+        <li><a href="#planos">Planos</a></li>
+        <li><a href="#depoimentos">Depoimentos</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Parceiros</h5>
+      <ul>
+        <li><a href="#">Gympass / Wellhub</a></li>
+        <li><a href="#">TotalPass</a></li>
+        <li><a href="#">Trabalhe Conosco</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Acqua Academia. Todos os direitos reservados.</span>
+    <span>Desenvolvido com 💙 para a Mooca</span>
+  </div>
+</footer>
+
+<script>
+  /* Hamburger */
+  function toggleMenu() {
+    const links = document.getElementById('navLinks');
+    const ham = document.getElementById('hamburger');
+    links.classList.toggle('open');
+    ham.classList.toggle('open');
+  }
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+    });
+  });
+
+  /* Scroll Reveal */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  /* Nav scroll */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.background =
+      window.scrollY > 40 ? 'rgba(6,16,32,0.98)' : 'rgba(6,16,32,0.85)';
+  });
+
+  /* Form */
+  function handleForm(e) {
+    e.preventDefault();
+    const msg = document.getElementById('form-msg');
+    msg.style.display = 'block';
+    e.target.reset();
+    setTimeout(() => msg.style.display = 'none', 5000);
+  }
+</script>
+</body>
+</html>
